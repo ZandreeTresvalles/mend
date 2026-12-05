@@ -3,7 +3,7 @@ import Map, { Marker, Popup, NavigationControl, FullscreenControl, ScaleControl,
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import "mapbox-gl/dist/mapbox-gl.css"; // Example import for a specific component
 
-const MAPBOX_TOKEN = "pk.eyJ1IjoiYXJiYXRhbSIsImEiOiJjbHBiZWdra24wZnZuMmpxbzQzNXBwajF2In0.ebOoMEM2aeEP7k0acFbXNA";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 const center = {
   lat: 0, // Placeholder value, it will be updated with the user's current location
   lng: 0, // Placeholder value, it will be updated with the user's current location
@@ -14,6 +14,7 @@ const MapComponent: React.FC = () => {
   const [places, setPlaces] = useState([]);
   const [selectedPlace, setSelectedPlace] = useState<any>(null);
   const [response, setResponse] = useState("");
+  const [isDemo, setIsDemo] = useState(!MAPBOX_TOKEN);
   const handleGetClinics = async () => {
     console.error("Getting Clinics...");
     if (navigator.geolocation) {
@@ -29,7 +30,8 @@ const MapComponent: React.FC = () => {
       try {
         const res = await fetch("/api/clinicMapBox");
         if (res.ok) {
-          const { data } = await res.json();
+          const { data, demo } = await res.json();
+          if (demo) setIsDemo(true);
           setPlaces(data?.features);
           console.log("Message Recieved parced, ", data?.features);
         } else {
@@ -64,6 +66,22 @@ const MapComponent: React.FC = () => {
   useEffect(() => {
     handleGetClinics();
   }, []);
+  if (isDemo) {
+    return (
+      <div style={{ width: "100%" }}>
+        <h2>Clinic Finder</h2>
+        <p>The live map is unavailable until a Mapbox token is configured. Showing fictional demo clinics.</p>
+        <ul>
+          {places.map((place: any) => (
+            <li key={place.id}>
+              <strong>{place.text}</strong>
+              <div>{place.place_name}</div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   return (
     <div style={{ height: "1200px", width: "100%" }}>
       <Map

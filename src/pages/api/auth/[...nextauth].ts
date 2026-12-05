@@ -28,12 +28,10 @@ const options = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials, req) {
-        if (credentials?.username === "mcdreex" && credentials?.password === "***REMOVED***") {
-          return { id: "1", name: "Admin User", email: "admin@example.com" };
-        }
         try {
-          const res = await fetch(`${process.env.NEXT_API_URL}/api/login?username=${credentials?.username}&password=${credentials?.password}`, {
-            method: "POST",
+          const params = new URLSearchParams({ username: credentials?.username ?? "", password: credentials?.password ?? "" });
+          const res = await fetch(`${process.env.NEXT_API_URL}/api/login?${params.toString()}`, {
+            method: "GET",
             headers: { "Content-Type": "application/json" },
           });
           let user = await res.json();
